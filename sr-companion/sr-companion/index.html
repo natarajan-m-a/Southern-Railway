@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Southern Railway Companion — Community-powered ratings, AI analysis, and ticket confirmation probability for every Southern Railway express train.">
+  <meta property="og:title"       content="Southern Railway Companion">
+  <meta property="og:description" content="Real-time train ratings, AI insights, and ticket probability for Southern Railway passengers.">
+  <meta property="og:type"        content="website">
+
+  <title>Southern Railway Companion — Passenger Intelligence Platform</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ─── API Key Banner ─────────────────────────────────────── -->
+<div id="apiBanner">
+  <div class="w">
+    <div class="inner">
+      <p>Enter your Anthropic API key to enable AI features:</p>
+      <input type="password" id="keyIn" placeholder="sk-ant-api03-…">
+      <button class="btn-save" onclick="saveKey()">Save &amp; Enable AI</button>
+      <a href="https://console.anthropic.com/keys" target="_blank" rel="noopener">Get a key ↗</a>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Navigation ─────────────────────────────────────────── -->
+<nav>
+  <div class="w nav-inner">
+    <a class="logo" href="#">
+      <div class="logo-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" aria-hidden="true">
+          <rect x="2" y="7" width="20" height="12" rx="2.5"/>
+          <path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/>
+          <circle cx="8.5"  cy="14.5" r="1.5" fill="white" stroke="none"/>
+          <circle cx="15.5" cy="14.5" r="1.5" fill="white" stroke="none"/>
+          <path d="M3 19l1.5 1.5M21 19l-1.5 1.5"/>
+        </svg>
+      </div>
+      <div>
+        <span class="logo-name">SR Companion</span>
+        <span class="logo-sub">Southern Railway</span>
+      </div>
+    </a>
+
+    <div class="nav-tabs" role="tablist">
+      <button class="ntab on" role="tab" onclick="showSection('ratings',this)">Train Ratings</button>
+      <button class="ntab"    role="tab" onclick="showSection('probability',this)">Ticket Probability</button>
+      <button class="ntab"    role="tab" onclick="showSection('submit',this)">Submit Review</button>
+    </div>
+
+    <span class="nav-src">Sources: Twitter · Reddit · SR Portal</span>
+  </div>
+</nav>
+
+<!-- ─── Hero ────────────────────────────────────────────────── -->
+<header class="hero">
+  <div class="hero-rail" aria-hidden="true"></div>
+  <div class="w hero-inner">
+    <div class="hero-chip"><span class="dot" aria-hidden="true"></span>Live · Community-powered data</div>
+    <h1 class="hero-title">Know Before<br>You <em>Board.</em></h1>
+    <p class="hero-desc">Real-time ratings, AI-powered insights from Twitter &amp; Reddit, and ticket confirmation probability for every Southern Railway express train.</p>
+    <div class="hero-stats" role="list">
+      <div class="hs" role="listitem"><div class="hs-n">12</div><div class="hs-l">Express trains</div></div>
+      <div class="hs" role="listitem"><div class="hs-n">22K+</div><div class="hs-l">Community reviews</div></div>
+      <div class="hs" role="listitem"><div class="hs-n">3</div><div class="hs-l">Rating dimensions</div></div>
+      <div class="hs" role="listitem"><div class="hs-n">AI</div><div class="hs-l">Powered analysis</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ─── Search Bar ───────────────────────────────────────────── -->
+<div class="sbar" id="sbar" role="search">
+  <div class="w sbar-inner">
+    <div class="search-wrap">
+      <svg class="search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="search" id="srchInput" placeholder="Search train name, number or route…" oninput="renderTrains()" aria-label="Search trains">
+    </div>
+    <select id="srtSel" onchange="renderTrains()" aria-label="Sort trains">
+      <option value="name">Sort: Name</option>
+      <option value="overall">Overall Rating</option>
+      <option value="cleanliness">Cleanliness</option>
+      <option value="punctuality">Punctuality</option>
+      <option value="speed">Speed</option>
+    </select>
+  </div>
+</div>
+
+<!-- ─── Main Content ─────────────────────────────────────────── -->
+<main>
+<div class="w">
+
+  <!-- Train Ratings Section -->
+  <section id="sec-ratings" class="sec on" role="tabpanel" aria-label="Train Ratings">
+    <div class="tgrid" id="tgrid"></div>
+  </section>
+
+  <!-- Ticket Probability Section -->
+  <section id="sec-probability" class="sec" role="tabpanel" aria-label="Ticket Probability">
+    <div class="sec-title">
+      <h2>Ticket Confirmation Probability</h2>
+      <p>AI-powered prediction factoring class, season, festivals, booking window, and train demand</p>
+    </div>
+    <div class="pcenter">
+      <div class="pcard">
+        <div class="pform">
+          <div class="fg" style="grid-column:span 2">
+            <label for="probTrain">Select Train</label>
+            <select id="probTrain"></select>
+          </div>
+          <div class="fg">
+            <label for="probClass">Travel Class</label>
+            <select id="probClass">
+              <option value="1A">1A — First AC</option>
+              <option value="2A">2A — Second AC</option>
+              <option value="3A" selected>3A — Third AC</option>
+              <option value="SL">SL — Sleeper</option>
+              <option value="CC">CC — Chair Car</option>
+              <option value="2S">2S — Second Sitting</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label for="probDate">Journey Date</label>
+            <input type="date" id="probDate">
+          </div>
+          <div class="fg" style="grid-column:span 2">
+            <label for="probDays">Days You Are Booking in Advance</label>
+            <input type="number" id="probDays" min="1" max="120" value="30">
+          </div>
+        </div>
+        <button class="btn-primary" onclick="calcProbability()">Calculate Probability</button>
+        <div id="probResult" style="display:none"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Submit Review Section -->
+  <section id="sec-submit" class="sec" role="tabpanel" aria-label="Submit Review">
+    <div class="subc">
+      <h2>Submit Your Review</h2>
+      <p>Your ratings update the live scores immediately. Help fellow passengers travel smarter.</p>
+
+      <div class="fg" style="margin-bottom:22px">
+        <label for="revTrain">Select Train</label>
+        <select id="revTrain"></select>
+      </div>
+
+      <div class="rng-g">
+        <div class="rng-hd">
+          <label for="rc">Cleanliness</label>
+          <span id="cv">3 / 5</span>
+        </div>
+        <input type="range" id="rc" min="1" max="5" step="1" value="3"
+               oninput="document.getElementById('cv').textContent=this.value+' / 5'"
+               aria-label="Cleanliness rating">
+      </div>
+
+      <div class="rng-g">
+        <div class="rng-hd">
+          <label for="rp">Punctuality</label>
+          <span id="pv">3 / 5</span>
+        </div>
+        <input type="range" id="rp" min="1" max="5" step="1" value="3"
+               oninput="document.getElementById('pv').textContent=this.value+' / 5'"
+               aria-label="Punctuality rating">
+      </div>
+
+      <div class="rng-g">
+        <div class="rng-hd">
+          <label for="rs">Speed</label>
+          <span id="sv">3 / 5</span>
+        </div>
+        <input type="range" id="rs" min="1" max="5" step="1" value="3"
+               oninput="document.getElementById('sv').textContent=this.value+' / 5'"
+               aria-label="Speed rating">
+      </div>
+
+      <div class="fg" style="margin-top:20px;margin-bottom:22px">
+        <label for="rcom">Comments (Optional)</label>
+        <textarea id="rcom" rows="3" placeholder="Describe your experience…"></textarea>
+      </div>
+
+      <button class="btn-primary" onclick="submitReview()">Submit Review</button>
+      <div class="success-msg" id="succ" role="alert">
+        Review submitted! Your rating is now reflected in the live scores.
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<!-- ─── Footer ───────────────────────────────────────────────── -->
+<footer>
+  <p><strong>Southern Railway Companion</strong> — Passenger Intelligence Platform</p>
+  <p>
+    Data aggregated from Twitter / X, Reddit r/indianrailways, and the Southern Railway portal.
+    AI analysis powered by Claude. ·
+    <a href="https://github.com/YOUR_USERNAME/sr-companion" target="_blank" rel="noopener">View on GitHub ↗</a>
+  </p>
+</footer>
+
+<!-- ─── Scripts ───────────────────────────────────────────────── -->
+<script src="data/trains.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
